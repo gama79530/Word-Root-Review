@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字根複習小程式</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #181a20;
+            margin: 0;
+            padding: 2em;
+            color: #eaeaea;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #232635;
+            border-radius: 8px;
+            box-shadow: 0 2px 16px #0008;
+            padding: 2em;
+        }
+        .section { margin-bottom: 2em; }
+        .table-block {
+            background: #232635;
+            border-radius: 8px;
+            padding: 1em 1.5em;
+            margin-bottom: 2em;
+            box-shadow: 0 2px 8px #0004;
+        }
+        .table-block h3 {
+            margin-top: 0;
+            margin-bottom: 1em;
+            color: #ffd36b;
+        }
+        .table-row {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #35384a;
+            padding: 0.5em 0;
+        }
+        .table-row:last-child { border-bottom: none; }
+        .table-label {
+            flex: 0 0 90px;
+            font-weight: bold;
+            color: #ffd36b;
+            text-align: left;
+        }
+        .table-content {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            color: #fff;
+        }
+        .table-btn {
+            flex: 0 0 90px;
+            margin-left: auto;
+            padding: 0.4em 1em;
+            border-radius: 6px;
+            border: none;
+            background: #35384a;
+            color: #ffd36b;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: normal;
+            box-shadow: 0 2px 8px #0002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .table-btn:hover {
+            background: #232635;
+        }
+        .hidden-content { display: none; }
+        .example-list { margin: 0; padding-left: 1.5em; }
+        .word-card {
+            background: #232635;
+            border-radius: 8px;
+            margin-bottom: 1em;
+            padding: 0.8em 1em;
+            box-shadow: 0 2px 8px #0004;
+        }
+        .word-row { display: flex; align-items: center; }
+        .word-label {
+            flex: 0 0 90px;
+            font-weight: bold;
+            color: #ffd36b;
+            text-align: left;
+        }
+        .word-content {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            color: #fff;
+        }
+        .word-btn {
+            flex: 0 0 90px;
+            margin-left: auto;
+            padding: 0.4em 1em;
+            border-radius: 6px;
+            border: none;
+            background: #35384a;
+            color: #ffd36b;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: normal;
+            box-shadow: 0 2px 8px #0002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .word-btn:hover {
+            background: #232635;
+        }
+        .word-root { color: #fff; }
+        .table-row.root-header {
+            background: #35384a;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        /* RWD 響應式設計 */
+        @media (max-width: 700px) {
+            body {
+                padding: 0.5em;
+            }
+            .container {
+                max-width: 100vw;
+                padding: 1em 0.5em;
+            }
+            .table-block {
+                padding: 0.7em 0.5em;
+            }
+            .table-label, .word-label {
+                flex: 0 0 70px;
+                font-size: 1em;
+            }
+            .table-content, .word-content {
+                font-size: 0.95em;
+            }
+            .table-btn, .word-btn {
+                flex: 0 0 70px;
+                padding: 0.3em 0.5em;
+                font-size: 0.95em;
+            }
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.5em 0.2em;
+            }
+            .table-block {
+                padding: 0.5em 0.2em;
+            }
+            .table-row, .word-row {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 0.3em 0;
+            }
+            .table-label, .word-label, .table-content, .word-content, .table-btn, .word-btn {
+                flex: unset;
+                width: 100%;
+                text-align: left;
+                margin-bottom: 0.2em;
+            }
+            .table-btn, .word-btn {
+                margin-left: 0;
+            }
+        }
+    </style>
+    </style>
+
+<script>
+// 字根庫
+const roots = {
+    "-esque": {
+        "meaning": "in the manner of style of, like",
+        "page": 431,
+        "example": [
+            "Hemingwayesque",
+            "picturesque",
+            "Romanesque",
+            "statuesque"
+        ]
+    },
+    "cred, credit":{
+        "meaning": "believe, trust",
+        "page": 190,
+        "example": [
+            "accredit",
+            "credible",
+            "discredit",
+            "incredible",
+            "incredulous"
+        ]
+    },
+    "-ette":{
+        "meaning": "little",
+        "page": 434,
+        "example": [
+            "cassette",
+            "cigarette",
+            "kitchenette",
+            "towelette"
+        ]
+    }
+};
+
+function getTodaySeed() {
+    const now = new Date();
+    return now.getFullYear() * 10000 + (now.getMonth()+1) * 100 + now.getDate();
+}
+function mulberry32(a) {
+    return function() {
+        var t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+}
+function shuffle(array, rand) {
+    let arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function render() {
+    const seed = getTodaySeed();
+    const rand = mulberry32(seed);
+    const rootKeys = Object.keys(roots);
+    // 1. 隨機抽一個字根
+    const rootKey = rootKeys[Math.floor(rand() * rootKeys.length)];
+    const root = roots[rootKey];
+    // 2. 隨機抽 5 個 example 單字（從所有 example）
+    let allExamples = [];
+    let exampleToRoot = {};
+    for (const k of rootKeys) {
+        for (const ex of roots[k].example) {
+            allExamples.push(ex);
+            exampleToRoot[ex] = k;
+        }
+    }
+    const shuffledExamples = shuffle(allExamples, rand).slice(0, 5);
+
+    let html = '';
+    // 字根區塊
+    html += `<div class="table-block">
+        <h3>字根題</h3>
+        <div class="table-row root-header">
+            <span class="table-label">字根</span>
+            <span class="table-content">${rootKey}</span>
+        </div>
+        <div class="table-row">
+            <span class="table-label">meaning</span>
+            <span class="table-content"><span class="hidden-content">${root.meaning}</span></span>
+            <button class="table-btn" onclick="toggleShow(this)">顯示/隱藏</button>
+        </div>
+        <div class="table-row">
+            <span class="table-label">page</span>
+            <span class="table-content"><span class="hidden-content">${root.page}</span></span>
+            <button class="table-btn" onclick="toggleShow(this)">顯示/隱藏</button>
+        </div>
+        <div class="table-row">
+            <span class="table-label">example</span>
+            <span class="table-content"><span class="hidden-content">${root.example.join(', ')}</span></span>
+            <button class="table-btn" onclick="toggleShow(this)">顯示/隱藏</button>
+        </div>
+    </div>`;
+
+    // 單字區塊
+    html += `<div class="table-block">
+        <h3>單字題</h3>`;
+    for (const ex of shuffledExamples) {
+        html += `<div class="word-card">
+            <div class="word-row">
+                <span class="word-label">"${ex}"</span>
+                <span class="word-content"><span class="word-root hidden-content">${exampleToRoot[ex]}</span></span>
+                <button class="word-btn" onclick="toggleShow(this)">顯示/隱藏</button>
+            </div>
+        </div>`;
+    }
+    html += `</div>`;
+    document.getElementById('output').innerHTML = html;
+}
+
+function toggleShow(btn) {
+    // 找到最近的 .table-row 或 .word-row
+    let row = btn.closest('.table-row, .word-row');
+    if (!row) return;
+    let content = row.querySelector('.table-content, .word-content');
+    if (!content) return;
+    let hidden = content.querySelector('.hidden-content, .word-root');
+    if (!hidden) return;
+    hidden.style.display = (hidden.style.display === 'none' || hidden.style.display === '') ? 'inline' : 'none';
+}
+
+window.onload = render;
+</script>
+<body>
+<div class="container">
+    <h2>字根複習小程式</h2>
+    <div id="output"></div>
+</div>
+<script>
