@@ -219,6 +219,17 @@ const roots = {
             "surname",
             "surrender"
         ]
+    },
+    "loc":{
+        "meaning": "place, area",
+        "page": 250,
+        "example": [
+            "allocate",
+            "local",
+            "locate",
+            "locomotive",
+            "relocate"
+        ]
     }
 };
 
@@ -290,10 +301,13 @@ function render() {
     html += `<div class="table-block">
         <h3>單字題</h3>`;
     for (const ex of shuffledExamples) {
+        const rootKey = exampleToRoot[ex];
+        const page = roots[rootKey] ? roots[rootKey].page : '';
         html += `<div class="word-card">
             <div class="word-row">
-                <span class="word-label">"${ex}"</span>
-                <span class="word-content"><span class="word-root hidden-content">${exampleToRoot[ex]}</span></span>
+                <span class="word-label">${ex}</span>
+                <span class="word-content"><span class="word-root hidden-content">${rootKey}</span></span>
+                <span class="word-content"><span class="word-root hidden-content">${page}</span></span>
                 <button class="word-btn" onclick="toggleShow(this)">顯示/隱藏</button>
             </div>
         </div>`;
@@ -306,11 +320,12 @@ function toggleShow(btn) {
     // 找到最近的 .table-row 或 .word-row
     let row = btn.closest('.table-row, .word-row');
     if (!row) return;
-    let content = row.querySelector('.table-content, .word-content');
-    if (!content) return;
-    let hidden = content.querySelector('.hidden-content, .word-root');
-    if (!hidden) return;
-    hidden.style.display = (hidden.style.display === 'none' || hidden.style.display === '') ? 'inline' : 'none';
+    // 讓所有 .hidden-content, .word-root 都切換顯示
+    let hiddens = row.querySelectorAll('.hidden-content, .word-root');
+    if (!hiddens.length) return;
+    hiddens.forEach(hidden => {
+        hidden.style.display = (hidden.style.display === 'none' || hidden.style.display === '') ? 'inline' : 'none';
+    });
 }
 
 window.onload = render;
